@@ -5,6 +5,8 @@ import 'package:flutter_tts/flutter_tts.dart';
 /// Mobil telefon donanım/cihaz özellikleri servisi:
 /// 1) Yerleşik Türkçe Sesli Okuma (Text-to-Speech - flutter_tts)
 /// 2) Cihaz Titreşim Motoru / Dokunsal Geri Bildirim (HapticFeedback)
+/// (3. mobil özellik olan İvmeölçer / Sallama Sensörü `sensors_plus` ile
+/// oyun ekranında canlı akış olarak dinlenir.)
 class DeviceService {
   DeviceService._();
   static final DeviceService instance = DeviceService._();
@@ -44,22 +46,26 @@ class DeviceService {
     } catch (_) {}
   }
 
+  /// Hafif dokunma titreşimi
   void vibrateTap() {
     if (!soundEnabled) return;
     HapticFeedback.selectionClick();
   }
 
+  /// Telefon sallandığında / elma düştüğünde orta şiddette cihaz titreşimi
   void vibrateShake() {
     if (!soundEnabled) return;
     HapticFeedback.mediumImpact();
   }
 
+  /// Doğru cevap titreşimi + sistem tıklama sesi
   void feedbackCorrect() {
     if (!soundEnabled) return;
     SystemSound.play(SystemSoundType.click);
     HapticFeedback.lightImpact();
   }
 
+  /// Yanlış cevap uyarı titreşimi
   void feedbackWrong() {
     if (!soundEnabled) return;
     HapticFeedback.heavyImpact();

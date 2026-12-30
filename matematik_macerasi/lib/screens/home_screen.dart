@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/database_helper.dart';
+import '../data/math_content.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import '../widgets/avatar_badge.dart';
@@ -12,7 +13,7 @@ import 'game_select_screen.dart';
 import 'profile_screen.dart';
 import 'themes_screen.dart';
 
-/// Ana İskelet + Ana Sayfa (sqflite profil ve canlı günlük hedef bağlantılı).
+/// Ana İskelet + Ana Sayfa (sqflite profil, kazanım ilerlemesi ve günlük hedef bağlantılı).
 class MainShell extends StatefulWidget {
   const MainShell({super.key, this.initialProfile});
 
@@ -26,6 +27,7 @@ class _MainShellState extends State<MainShell> {
   int _tabIndex = 0;
   UserProfile? _profile;
   int _todayGames = 0;
+  int _completedOutcomes = 0;
 
   @override
   void initState() {
@@ -37,10 +39,18 @@ class _MainShellState extends State<MainShell> {
   Future<void> _refreshFromDb() async {
     final p = await DatabaseHelper.instance.getActiveProfile();
     final today = await DatabaseHelper.instance.getTodayGameCount();
+    final progressMap = await DatabaseHelper.instance.getOutcomeProgressMap();
+    final activeGrade = (p ?? _profile)?.grade ?? 1;
+    final gradeOutcomes = outcomesForGrade(activeGrade);
+    final completed = gradeOutcomes
+        .where((o) => progressMap[o.code]?.isCompleted ?? false)
+        .length;
+
     if (!mounted) return;
     setState(() {
       if (p != null) _profile = p;
       _todayGames = today;
+      _completedOutcomes = completed;
     });
   }
 
@@ -60,6 +70,7 @@ class _MainShellState extends State<MainShell> {
     );
     if (updated != null && mounted) {
       setState(() => _profile = updated);
+      await _refreshFromDb();
     }
   }
 
@@ -84,6 +95,7 @@ class _MainShellState extends State<MainShell> {
               HomeTab(
                 profile: _profile,
                 todayGames: _todayGames,
+                completedOutcomes: _completedOutcomes,
                 onNavigateTab: _selectTab,
                 onEditProfile: _editProfile,
                 onOpenThemes: _openThemes,
@@ -94,8 +106,9 @@ class _MainShellState extends State<MainShell> {
               ),
               _PlaceholderTab(
                 character: _profile?.avatar ?? 'fox',
-                title: 'İlerlemem',
-                message: 'Yıldızlar, rozetler ve kazanımlar burada yer alacak.',
+                title: 'Profilim & İlerlemem',
+                message:
+                    'Puanlar, rozetler ve tamamlanan MEB kazanımları burada yer alacak.',
               ),
               _PlaceholderTab(
                 character: _profile?.avatar ?? 'fox',
@@ -114,11 +127,13 @@ class _MainShellState extends State<MainShell> {
   }
 }
 
+/// 3. ANA SAYFA – Öğrencinin müfredat kazanım ilerlemesini, yıldızlarını ve günlük hedefini gösterir.
 class HomeTab extends StatelessWidget {
   const HomeTab({
     super.key,
     required this.profile,
     required this.todayGames,
+    required this.completedOutcomes,
     required this.onNavigateTab,
     required this.onEditProfile,
     required this.onOpenThemes,
@@ -126,6 +141,7 @@ class HomeTab extends StatelessWidget {
 
   final UserProfile? profile;
   final int todayGames;
+  final int completedOutcomes;
   final ValueChanged<int> onNavigateTab;
   final VoidCallback onEditProfile;
   final VoidCallback onOpenThemes;
@@ -136,6 +152,7 @@ class HomeTab extends StatelessWidget {
     final avatar = profile?.avatar ?? 'fox';
     final grade = profile?.grade ?? 1;
     final stars = profile?.stars ?? 0;
+    final totalOutcomes = outcomesForGrade(grade).length;
     const dailyGoal = 3;
     final clampedToday = todayGames.clamp(0, dailyGoal);
 
@@ -207,81 +224,127 @@ class HomeTab extends StatelessWidget {
             ],
           ),
         ),
-
         Expanded(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 6, 20, 16),
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
             child: Column(
               children: [
                 const WoodSign(
                   'Matematik\nMaceran Devam Ediyor!',
-                  fontSize: 20,
+                  fontSize: 19,
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 4),
                 FoxMascot(
                   character: avatar,
-                  size: 150,
+                  size: 136,
                   pose: todayGames >= dailyGoal ? FoxPose.cheer : FoxPose.wave,
                 ),
                 const SizedBox(height: 4),
+
+                // Öğrencinin İlerleme Kartı (Kazanım İlerlemesi + Günlük Hedef)
                 Container(
+                  width: double.infinity,
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   decoration: BoxDecoration(
-                    color: Colors.white.withAlpha(235),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: Colors.white, width: 2),
+                    color: Colors.white.withAlpha(240),
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(color: Colors.white, width: 2.5),
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
+                  child: Column(
                     children: [
-                      Icon(
-                        todayGames >= dailyGoal
-                            ? Icons.emoji_events_rounded
-                            : Icons.flag_rounded,
-                        color: todayGames >= dailyGoal
-                            ? AppColors.starDark
-                            : AppColors.orange,
-                        size: 20,
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.school_rounded,
+                            color: AppColors.greenDark,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              'Tamamlanan Kazanım: $completedOutcomes / $totalOutcomes',
+                              style: AppTheme.font(
+                                size: 14.5,
+                                weight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 6),
-                      Text(
-                        todayGames >= dailyGoal
-                            ? 'Günlük Hedef Tamamlandı!'
-                            : 'Günlük Hedef: $clampedToday / $dailyGoal oyun',
-                        style: AppTheme.font(size: 15, weight: FontWeight.w700),
-                      ),
-                      const SizedBox(width: 6),
-                      for (var i = 0; i < dailyGoal; i++)
-                        Icon(
-                          i < clampedToday
-                              ? Icons.star_rounded
-                              : Icons.star_outline_rounded,
-                          color: i < clampedToday
-                              ? AppColors.star
-                              : AppColors.locked,
-                          size: 20,
+                      const SizedBox(height: 6),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: LinearProgressIndicator(
+                          value: totalOutcomes == 0
+                              ? 0
+                              : completedOutcomes / totalOutcomes,
+                          minHeight: 9,
+                          backgroundColor: AppColors.pastelOf(AppColors.green),
+                          valueColor: const AlwaysStoppedAnimation<Color>(
+                            AppColors.green,
+                          ),
                         ),
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            todayGames >= dailyGoal
+                                ? Icons.emoji_events_rounded
+                                : Icons.flag_rounded,
+                            color: todayGames >= dailyGoal
+                                ? AppColors.starDark
+                                : AppColors.orange,
+                            size: 18,
+                          ),
+                          const SizedBox(width: 5),
+                          Text(
+                            todayGames >= dailyGoal
+                                ? 'Günlük Hedef Tamamlandı!'
+                                : 'Günlük Hedef: $clampedToday / $dailyGoal etkinlik',
+                            style: AppTheme.font(
+                              size: 13.5,
+                              weight: FontWeight.w700,
+                              color: AppColors.textSoft,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          for (var i = 0; i < dailyGoal; i++)
+                            Icon(
+                              i < clampedToday
+                                  ? Icons.star_rounded
+                                  : Icons.star_outline_rounded,
+                              color: i < clampedToday
+                                  ? AppColors.star
+                                  : AppColors.locked,
+                              size: 18,
+                            ),
+                        ],
+                      ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 10),
+
                 BigButton(
-                  label: 'Oyunlara Başla',
-                  icon: Icons.sports_esports_rounded,
+                  label: 'Yolculuğa Devam Et',
+                  icon: Icons.route_rounded,
                   color: AppColors.orange,
-                  height: 64,
-                  fontSize: 22,
-                  onTap: () => onNavigateTab(1),
+                  height: 62,
+                  fontSize: 21,
+                  onTap: onOpenThemes,
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 10),
+
                 GridView.count(
                   crossAxisCount: 2,
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  mainAxisSpacing: 12,
-                  crossAxisSpacing: 12,
-                  childAspectRatio: 1.65,
+                  mainAxisSpacing: 10,
+                  crossAxisSpacing: 10,
+                  childAspectRatio: 1.72,
                   children: [
                     PastelMenuCard(
                       title: 'Konularım',
@@ -290,16 +353,16 @@ class HomeTab extends StatelessWidget {
                       onTap: onOpenThemes,
                     ),
                     PastelMenuCard(
-                      title: 'Başarılarım',
-                      icon: Icons.emoji_events_rounded,
+                      title: 'Oyunlar',
+                      icon: Icons.sports_esports_rounded,
                       color: AppColors.green,
-                      iconColor: AppColors.starDark,
-                      onTap: () => onNavigateTab(2),
+                      onTap: () => onNavigateTab(1),
                     ),
                     PastelMenuCard(
-                      title: 'İlerlemem',
-                      icon: Icons.bar_chart_rounded,
+                      title: 'Profilim',
+                      icon: Icons.emoji_events_rounded,
                       color: AppColors.blue,
+                      iconColor: AppColors.starDark,
                       onTap: () => onNavigateTab(2),
                     ),
                     PastelMenuCard(

@@ -6,6 +6,8 @@ import '../data/math_content.dart';
 import '../theme/app_colors.dart';
 
 /// Kural: "Her oyun kendi görseline sahip olacak."
+/// Her oyun kartı için özel çizilmiş mini illüstrasyon (Elma ağacı, Düşen elmalar,
+/// Sayı doğrusu, Geometrik şekiller, Mini test).
 class GameArt extends StatelessWidget {
   const GameArt({
     super.key,
@@ -45,21 +47,64 @@ class _GameArtPainter extends CustomPainter {
     canvas.clipRRect(box);
 
     switch (kind) {
-      case GameKind.appleAdd:
+      case GameKind.trainAdd:
         canvas.drawRect(
-          const Rect.fromLTWH(0, 78, 100, 22),
+          const Rect.fromLTWH(0, 80, 100, 20),
           Paint()..color = AppColors.grass,
         );
-        drawMiniTree(canvas, const Offset(50, 42), 29);
-        for (final pos in const [
-          Offset(36, 36),
-          Offset(58, 30),
-          Offset(49, 50),
-          Offset(66, 46),
-        ]) {
-          drawMiniApple(canvas, pos, 6.5);
+        // Ray
+        canvas.drawLine(
+          const Offset(0, 79),
+          const Offset(100, 79),
+          Paint()
+            ..color = AppColors.woodDark
+            ..strokeWidth = 3,
+        );
+        // Lokomotif (sağda)
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            const Rect.fromLTWH(66, 52, 28, 20),
+            const Radius.circular(5),
+          ),
+          Paint()..color = AppColors.orange,
+        );
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            const Rect.fromLTWH(66, 40, 14, 14),
+            const Radius.circular(3),
+          ),
+          Paint()..color = AppColors.orangeDark,
+        );
+        canvas.drawRect(
+          const Rect.fromLTWH(85, 44, 5, 9),
+          Paint()..color = AppColors.text,
+        );
+        // İki vagon: 2 ve 3 oyuncak
+        for (final x in const [8.0, 37.0]) {
+          canvas.drawRRect(
+            RRect.fromRectAndRadius(
+              Rect.fromLTWH(x, 54, 25, 18),
+              const Radius.circular(4),
+            ),
+            Paint()..color = x < 20 ? AppColors.purple : AppColors.blue,
+          );
         }
-        _drawBadgeSign(canvas, const Offset(18, 18), '+', AppColors.greenDark);
+        for (final o in const [Offset(15, 50), Offset(25, 50)]) {
+          canvas.drawCircle(o, 4.2, Paint()..color = AppColors.pinkDark);
+        }
+        for (final o in const [
+          Offset(42, 50),
+          Offset(50, 50),
+          Offset(58, 50)
+        ]) {
+          canvas.drawCircle(o, 4.2, Paint()..color = AppColors.star);
+        }
+        // Tekerlekler
+        for (final x in const [14.0, 27.0, 43.0, 56.0, 72.0, 88.0]) {
+          canvas.drawCircle(
+              Offset(x, 74), 4.5, Paint()..color = AppColors.text);
+        }
+        _drawBadgeSign(canvas, const Offset(18, 20), '+', AppColors.greenDark);
 
       case GameKind.appleSub:
         canvas.drawRect(
@@ -69,6 +114,7 @@ class _GameArtPainter extends CustomPainter {
         drawMiniTree(canvas, const Offset(40, 38), 26);
         drawMiniApple(canvas, const Offset(32, 35), 6);
         drawMiniApple(canvas, const Offset(49, 30), 6);
+        // Düşme hareket çizgileri + düşen elmalar
         final dash = Paint()
           ..color = AppColors.pinkDark.withAlpha(150)
           ..strokeWidth = 2.6
@@ -89,6 +135,7 @@ class _GameArtPainter extends CustomPainter {
           ..strokeWidth = 4
           ..strokeCap = StrokeCap.round;
         canvas.drawLine(const Offset(12, 58), const Offset(88, 58), linePaint);
+        // Sağ ok ucu
         canvas.drawLine(const Offset(82, 51), const Offset(89, 58), linePaint);
         canvas.drawLine(const Offset(82, 65), const Offset(89, 58), linePaint);
 
@@ -101,6 +148,7 @@ class _GameArtPainter extends CustomPainter {
             Paint()..color = i == 2 ? AppColors.orange : Colors.white,
           );
         }
+        // Zıplama yayı ve işaretçi
         canvas.drawArc(
           const Rect.fromLTWH(18, 30, 31, 36),
           math.pi,
@@ -127,11 +175,13 @@ class _GameArtPainter extends CustomPainter {
           const Rect.fromLTWH(0, 0, 100, 100),
           Paint()..color = const Color(0xFFF8F2FD),
         );
+        // Daire
         canvas.drawCircle(
           const Offset(30, 30),
           15,
           Paint()..color = AppColors.pinkDark,
         );
+        // Üçgen
         canvas.drawPath(
           Path()
             ..moveTo(70, 14)
@@ -140,6 +190,7 @@ class _GameArtPainter extends CustomPainter {
             ..close(),
           Paint()..color = AppColors.green,
         );
+        // Kare
         canvas.drawRRect(
           RRect.fromRectAndRadius(
             const Rect.fromLTWH(15, 56, 30, 30),
@@ -147,6 +198,7 @@ class _GameArtPainter extends CustomPainter {
           ),
           Paint()..color = AppColors.blueDark,
         );
+        // Yıldız
         canvas.drawPath(
           _miniStar(const Offset(70, 71), 16),
           Paint()..color = AppColors.star,
@@ -157,6 +209,7 @@ class _GameArtPainter extends CustomPainter {
           const Rect.fromLTWH(0, 0, 100, 100),
           Paint()..color = const Color(0xFFFFF4E4),
         );
+        // Renkli soru kartı + yıldız
         canvas.drawRRect(
           RRect.fromRectAndRadius(
             const Rect.fromLTWH(14, 16, 72, 48),
@@ -177,6 +230,7 @@ class _GameArtPainter extends CustomPainter {
         )..layout();
         tp.paint(canvas, Offset(50 - tp.width / 2, 40 - tp.height / 2));
 
+        // Altta 2 mini cevap kutucuğu
         canvas.drawRRect(
           RRect.fromRectAndRadius(
             const Rect.fromLTWH(14, 70, 33, 18),
@@ -193,6 +247,7 @@ class _GameArtPainter extends CustomPainter {
         );
     }
 
+    // Dış çerçeve
     canvas.drawRRect(
       box.deflate(1),
       Paint()
@@ -234,6 +289,7 @@ class _GameArtPainter extends CustomPainter {
   bool shouldRepaint(covariant _GameArtPainter old) => old.kind != kind;
 }
 
+/// Elma ağacı tacı + gövdesi (Elma Ağacı oyun ekranında da ortak kullanılır).
 void drawMiniTree(Canvas c, Offset crownCenter, double r) {
   c.drawRRect(
     RRect.fromRectAndRadius(
@@ -258,6 +314,7 @@ void drawMiniTree(Canvas c, Offset crownCenter, double r) {
   c.drawCircle(crownCenter + Offset(-r * 0.14, -r * 0.32), r * 0.32, light);
 }
 
+/// Kırmızı parlak elma çizimi.
 void drawMiniApple(Canvas c, Offset o, double r) {
   final body = Path()
     ..moveTo(o.dx, o.dy - r * 0.58)

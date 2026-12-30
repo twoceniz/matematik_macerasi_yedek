@@ -10,8 +10,127 @@ import '../widgets/fox_mascot.dart';
 import '../widgets/game_art.dart';
 import '../widgets/ui_kit.dart';
 import 'apple_tree_game_screen.dart';
+import 'train_game_screen.dart';
 
-/// 5. OYUN SEÇİMİ – Tam ekran olarak (Temalar haritasından tıklanınca) açılır.
+/// Bir oyunu (veya henüz yapım aşamasındaki oyunun önizlemesini) açan ortak yardımcı.
+/// Hem "Oyunlar" sekmesinden serbest tekrarda hem de "Konularım" Öğrenme Yolculuğunda
+/// ilgili MEB kazanımına bağlı (`focusOutcomeCode`) olarak çağrılır.
+Future<void> launchGameActivity(
+  BuildContext context, {
+  required UserProfile? profile,
+  required GameInfo game,
+  String? focusOutcomeCode,
+  VoidCallback? onCompleted,
+}) async {
+  HapticFeedback.lightImpact();
+
+  if (game.kind == GameKind.trainAdd || game.kind == GameKind.appleSub) {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => game.kind == GameKind.trainAdd
+            ? TrainGameScreen(
+                profile: profile,
+                game: game,
+                focusOutcomeCode: focusOutcomeCode,
+              )
+            : AppleTreeGameScreen(
+                profile: profile,
+                game: game,
+                focusOutcomeCode: focusOutcomeCode,
+              ),
+      ),
+    );
+    onCompleted?.call();
+    return;
+  }
+
+  final grade = profile?.grade ?? 1;
+  final codes = game.outcomeCodesFor(grade);
+
+  if (!context.mounted) return;
+  await showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: Colors.transparent,
+    builder: (ctx) {
+      final character = profile?.avatar ?? 'fox';
+      return Container(
+        margin: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(22, 20, 22, 22),
+        decoration: BoxDecoration(
+          color: AppColors.cream,
+          borderRadius: BorderRadius.circular(28),
+          border: Border.all(color: Colors.white, width: 4),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                GameArt(kind: game.kind, size: 84),
+                const SizedBox(width: 14),
+                FoxMascot(
+                  character: character,
+                  size: 86,
+                  pose: FoxPose.point,
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text(
+              game.title,
+              style: AppTheme.font(size: 23, weight: FontWeight.w700),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              game.shortInstruction,
+              textAlign: TextAlign.center,
+              style: AppTheme.font(size: 17, color: AppColors.textSoft),
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              alignment: WrapAlignment.center,
+              children: [
+                for (final code in codes)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      code,
+                      style: AppTheme.font(
+                        size: 12,
+                        weight: FontWeight.w700,
+                        color: AppColors.textSoft,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            BigButton(
+              label: 'Sıradaki Adımda Eklenecek!',
+              icon: Icons.play_arrow_rounded,
+              color: game.color,
+              height: 60,
+              fontSize: 18,
+              onTap: () => Navigator.of(ctx).pop(),
+            ),
+          ],
+        ),
+      );
+    },
+  );
+}
+
+/// 5. OYUN SEÇİMİ – Tam ekran olarak da açılabilir.
 class GameSelectScreen extends StatelessWidget {
   const GameSelectScreen({
     super.key,
@@ -41,6 +160,8 @@ class GameSelectScreen extends StatelessWidget {
   }
 }
 
+/// "Oyunlar" sekmesi: Tema ve sınıfa göre oyunları sunar, serbest tekrar sağlar.
+/// Hiçbir oyun kilitli değildir; öğrenci istediği oyunu özgürce tekrar oynayabilir.
 class GameSelectView extends StatefulWidget {
   const GameSelectView({
     super.key,
@@ -62,120 +183,25 @@ class GameSelectView extends StatefulWidget {
 class _GameSelectViewState extends State<GameSelectView> {
   late String? _activeThemeId = widget.initialThemeId;
 
-  Future<void> _onGameTapped(BuildContext context, GameInfo game) async {
-    HapticFeedback.lightImpact();
-
-    if (game.kind == GameKind.appleAdd || game.kind == GameKind.appleSub) {
-      await Navigator.of(context).push<void>(
-        MaterialPageRoute(
-          builder: (_) => AppleTreeGameScreen(
-            profile: widget.profile,
-            game: game,
-            isSubtraction: game.kind == GameKind.appleSub,
-          ),
-        ),
-      );
-      widget.onGameCompleted?.call();
-      return;
+  @override
+  void didUpdateWidget(covariant GameSelectView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.profile?.grade != widget.profile?.grade) {
+      _activeThemeId = null;
     }
-
-    final grade = widget.profile?.grade ?? 1;
-    final codes = game.outcomeCodesFor(grade);
-
-    if (!context.mounted) return;
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) {
-        final character = widget.profile?.avatar ?? 'fox';
-        return Container(
-          margin: const EdgeInsets.all(16),
-          padding: const EdgeInsets.fromLTRB(22, 20, 22, 22),
-          decoration: BoxDecoration(
-            color: AppColors.cream,
-            borderRadius: BorderRadius.circular(28),
-            border: Border.all(color: Colors.white, width: 4),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  GameArt(kind: game.kind, size: 84),
-                  const SizedBox(width: 14),
-                  FoxMascot(
-                    character: character,
-                    size: 86,
-                    pose: FoxPose.point,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Text(
-                game.title,
-                style: AppTheme.font(size: 23, weight: FontWeight.w700),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                game.shortInstruction,
-                textAlign: TextAlign.center,
-                style: AppTheme.font(size: 17, color: AppColors.textSoft),
-              ),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                alignment: WrapAlignment.center,
-                children: [
-                  for (final code in codes)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 9,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        code,
-                        style: AppTheme.font(
-                          size: 12,
-                          weight: FontWeight.w700,
-                          color: AppColors.textSoft,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              BigButton(
-                label: 'Sıradaki Adımda Oynayacağız!',
-                icon: Icons.play_arrow_rounded,
-                color: game.color,
-                height: 60,
-                fontSize: 18,
-                onTap: () => Navigator.of(ctx).pop(),
-              ),
-            ],
-          ),
-        );
-      },
-    );
   }
 
   @override
   Widget build(BuildContext context) {
     final grade = widget.profile?.grade ?? 1;
     final character = widget.profile?.avatar ?? 'fox';
+    final themes = themesForGrade(grade);
     final filteredGames = gamesForTheme(_activeThemeId);
-    final activeTheme = findThemeById(_activeThemeId);
 
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
           child: Row(
             children: [
               if (widget.showBackButton)
@@ -206,11 +232,12 @@ class _GameSelectViewState extends State<GameSelectView> {
                 const SizedBox(width: 48),
               const Expanded(
                 child: Center(
-                  child: WoodSign('Oyun Seç', fontSize: 22),
+                  child: WoodSign('Oyunlar', fontSize: 22),
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(16),
@@ -228,67 +255,47 @@ class _GameSelectViewState extends State<GameSelectView> {
           ),
         ),
 
-        if (activeTheme != null)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(18, 4, 18, 6),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-              decoration: BoxDecoration(
-                color: Colors.white.withAlpha(235),
-                borderRadius: BorderRadius.circular(20),
+        // Tema filtre çipleri (Tema ve sınıfa göre serbest tekrar!)
+        SizedBox(
+          height: 42,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            children: [
+              _ThemeFilterChip(
+                label: 'Tümü',
+                selected: _activeThemeId == null,
+                color: AppColors.orange,
+                onTap: () => setState(() => _activeThemeId = null),
               ),
-              child: Row(
-                children: [
-                  Icon(
-                    activeTheme.icon,
-                    size: 18,
-                    color: AppColors.shadowOf(activeTheme.color),
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      activeTheme.officialName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTheme.font(size: 13.5, weight: FontWeight.w700),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  GestureDetector(
-                    onTap: () => setState(() => _activeThemeId = null),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.pastelOf(AppColors.orange),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        'Tüm Oyunlar',
-                        style: AppTheme.font(
-                          size: 12,
-                          weight: FontWeight.w700,
-                          color: AppColors.orangeDark,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+              for (final t in themes) ...[
+                const SizedBox(width: 8),
+                _ThemeFilterChip(
+                  label: '${t.order}. Tema',
+                  selected: _activeThemeId == t.id,
+                  color: t.color,
+                  onTap: () => setState(() => _activeThemeId = t.id),
+                ),
+              ],
+            ],
           ),
+        ),
+        const SizedBox(height: 4),
 
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(18, 8, 18, 16),
+            padding: const EdgeInsets.fromLTRB(18, 6, 18, 16),
             children: [
               for (final game in filteredGames) ...[
                 _GameActivityCard(
                   game: game,
                   grade: grade,
-                  onTap: () => _onGameTapped(context, game),
+                  onTap: () => launchGameActivity(
+                    context,
+                    profile: widget.profile,
+                    game: game,
+                    onCompleted: widget.onGameCompleted,
+                  ),
                 ),
                 const SizedBox(height: 12),
               ],
@@ -299,7 +306,7 @@ class _GameSelectViewState extends State<GameSelectView> {
                   children: [
                     FoxMascot(
                       character: character,
-                      size: 92,
+                      size: 90,
                       pose: FoxPose.cheer,
                     ),
                     const SizedBox(width: 6),
@@ -315,6 +322,59 @@ class _GameSelectViewState extends State<GameSelectView> {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _ThemeFilterChip extends StatelessWidget {
+  const _ThemeFilterChip({
+    required this.label,
+    required this.selected,
+    required this.color,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () {
+        HapticFeedback.selectionClick();
+        onTap();
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
+        decoration: BoxDecoration(
+          color: selected ? color : Colors.white.withAlpha(230),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: selected ? Colors.white : Colors.white.withAlpha(180),
+            width: 2,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (selected) ...[
+              const Icon(Icons.check_rounded, size: 16, color: Colors.white),
+              const SizedBox(width: 4),
+            ],
+            Text(
+              label,
+              style: AppTheme.font(
+                size: 13.5,
+                weight: FontWeight.w700,
+                color: selected ? Colors.white : AppColors.text,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -404,9 +464,9 @@ class _GameActivityCardState extends State<_GameActivityCard> {
                 shape: BoxShape.circle,
               ),
               child: Icon(
-                Icons.chevron_right_rounded,
+                Icons.play_arrow_rounded,
                 color: AppColors.shadowOf(g.color),
-                size: 28,
+                size: 26,
               ),
             ),
           ],

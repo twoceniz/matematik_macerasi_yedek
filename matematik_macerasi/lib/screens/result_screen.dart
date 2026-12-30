@@ -54,9 +54,8 @@ class _ResultScreenState extends State<ResultScreen> {
   @override
   Widget build(BuildContext context) {
     final character = widget.profile?.avatar ?? 'fox';
-    final bannerTitle = widget.earnedStars >= 2
-        ? 'Harika İş Çıkardın!'
-        : 'Çok İyi Denedin!';
+    final bannerTitle =
+        widget.earnedStars >= 2 ? 'Harika İş Çıkardın!' : 'Çok İyi Denedin!';
 
     return Scaffold(
       body: ForestBackground(
@@ -65,6 +64,7 @@ class _ResultScreenState extends State<ResultScreen> {
             padding: const EdgeInsets.fromLTRB(22, 12, 22, 24),
             child: Column(
               children: [
+                // Sol üst geri butonu
                 Align(
                   alignment: Alignment.centerLeft,
                   child: GestureDetector(
@@ -94,8 +94,10 @@ class _ResultScreenState extends State<ResultScreen> {
                 ),
                 const SizedBox(height: 6),
 
+                // Ahşap kutlama tabelası
                 WoodSign(bannerTitle, fontSize: 24),
 
+                // Ortada sevinen seçili maskot + 3 büyük yıldız + skor
                 Expanded(
                   child: Center(
                     child: SingleChildScrollView(
@@ -109,6 +111,7 @@ class _ResultScreenState extends State<ResultScreen> {
                           ),
                           const SizedBox(height: 10),
 
+                          // Animasyonlu 3 büyük yıldız
                           TweenAnimationBuilder<double>(
                             tween: Tween(begin: 0.4, end: 1.0),
                             duration: const Duration(milliseconds: 550),
@@ -138,6 +141,7 @@ class _ResultScreenState extends State<ResultScreen> {
                           ),
                           const SizedBox(height: 8),
 
+                          // Doğru sayısı ve kazanılan yıldız özeti
                           Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 22,
@@ -217,6 +221,7 @@ class _ResultScreenState extends State<ResultScreen> {
                   ),
                 ),
 
+                // Tekrar Oyna & Ana Sayfaya Dön butonları (Tasarım görseli 10. ekran)
                 BigButton(
                   label: 'Tekrar Oyna',
                   icon: Icons.refresh_rounded,
