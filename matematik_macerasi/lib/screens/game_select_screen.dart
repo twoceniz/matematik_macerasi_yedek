@@ -9,6 +9,7 @@ import '../widgets/forest_background.dart';
 import '../widgets/fox_mascot.dart';
 import '../widgets/game_art.dart';
 import '../widgets/ui_kit.dart';
+import 'apple_tree_game_screen.dart';
 
 /// 5. OYUN SEÇİMİ – Tam ekran olarak (Temalar haritasından tıklanınca) açılır.
 class GameSelectScreen extends StatelessWidget {
@@ -16,10 +17,12 @@ class GameSelectScreen extends StatelessWidget {
     super.key,
     required this.profile,
     this.initialThemeId,
+    this.onGameCompleted,
   });
 
   final UserProfile? profile;
   final String? initialThemeId;
+  final VoidCallback? onGameCompleted;
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +33,7 @@ class GameSelectScreen extends StatelessWidget {
             profile: profile,
             initialThemeId: initialThemeId,
             showBackButton: true,
+            onGameCompleted: onGameCompleted,
           ),
         ),
       ),
@@ -37,19 +41,19 @@ class GameSelectScreen extends StatelessWidget {
   }
 }
 
-/// Hem alt navigasyondaki "Oyunlar" sekmesinde hem de [GameSelectScreen] içinde çalışan
-/// ortak etkinlik seçim görünümü.
 class GameSelectView extends StatefulWidget {
   const GameSelectView({
     super.key,
     required this.profile,
     this.initialThemeId,
     this.showBackButton = false,
+    this.onGameCompleted,
   });
 
   final UserProfile? profile;
   final String? initialThemeId;
   final bool showBackButton;
+  final VoidCallback? onGameCompleted;
 
   @override
   State<GameSelectView> createState() => _GameSelectViewState();
@@ -58,11 +62,27 @@ class GameSelectView extends StatefulWidget {
 class _GameSelectViewState extends State<GameSelectView> {
   late String? _activeThemeId = widget.initialThemeId;
 
-  void _onGameTapped(BuildContext context, GameInfo game) {
+  Future<void> _onGameTapped(BuildContext context, GameInfo game) async {
     HapticFeedback.lightImpact();
+
+    if (game.kind == GameKind.appleAdd || game.kind == GameKind.appleSub) {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute(
+          builder: (_) => AppleTreeGameScreen(
+            profile: widget.profile,
+            game: game,
+            isSubtraction: game.kind == GameKind.appleSub,
+          ),
+        ),
+      );
+      widget.onGameCompleted?.call();
+      return;
+    }
+
     final grade = widget.profile?.grade ?? 1;
     final codes = game.outcomeCodesFor(grade);
 
+    if (!context.mounted) return;
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,

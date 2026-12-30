@@ -12,7 +12,7 @@ import 'game_select_screen.dart';
 import 'profile_screen.dart';
 import 'themes_screen.dart';
 
-/// Ana İskelet + Ana Sayfa (sqflite profil bağlantılı).
+/// Ana İskelet + Ana Sayfa (sqflite profil ve canlı günlük hedef bağlantılı).
 class MainShell extends StatefulWidget {
   const MainShell({super.key, this.initialProfile});
 
@@ -25,24 +25,29 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int _tabIndex = 0;
   UserProfile? _profile;
+  int _todayGames = 0;
 
   @override
   void initState() {
     super.initState();
     _profile = widget.initialProfile;
-    if (_profile == null) {
-      _loadProfile();
-    }
+    _refreshFromDb();
   }
 
-  Future<void> _loadProfile() async {
+  Future<void> _refreshFromDb() async {
     final p = await DatabaseHelper.instance.getActiveProfile();
-    if (mounted && p != null) {
-      setState(() => _profile = p);
-    }
+    final today = await DatabaseHelper.instance.getTodayGameCount();
+    if (!mounted) return;
+    setState(() {
+      if (p != null) _profile = p;
+      _todayGames = today;
+    });
   }
 
-  void _selectTab(int index) => setState(() => _tabIndex = index);
+  void _selectTab(int index) {
+    setState(() => _tabIndex = index);
+    if (index == 0) _refreshFromDb();
+  }
 
   Future<void> _editProfile() async {
     final updated = await Navigator.of(context).push<UserProfile>(
@@ -58,6 +63,15 @@ class _MainShellState extends State<MainShell> {
     }
   }
 
+  Future<void> _openThemes() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => ThemesScreen(profile: _profile),
+      ),
+    );
+    await _refreshFromDb();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -69,10 +83,15 @@ class _MainShellState extends State<MainShell> {
             children: [
               HomeTab(
                 profile: _profile,
+                todayGames: _todayGames,
                 onNavigateTab: _selectTab,
                 onEditProfile: _editProfile,
+                onOpenThemes: _openThemes,
               ),
-              GameSelectView(profile: _profile),
+              GameSelectView(
+                profile: _profile,
+                onGameCompleted: _refreshFromDb,
+              ),
               _PlaceholderTab(
                 character: _profile?.avatar ?? 'fox',
                 title: 'İlerlemem',
@@ -95,18 +114,21 @@ class _MainShellState extends State<MainShell> {
   }
 }
 
-/// 3. ANA SAYFA – sqflite'tan gelen gerçek profil, seçilen büyük maskot, günlük hedef ve menüler.
 class HomeTab extends StatelessWidget {
   const HomeTab({
     super.key,
     required this.profile,
+    required this.todayGames,
     required this.onNavigateTab,
     required this.onEditProfile,
+    required this.onOpenThemes,
   });
 
   final UserProfile? profile;
+  final int todayGames;
   final ValueChanged<int> onNavigateTab;
   final VoidCallback onEditProfile;
+  final VoidCallback onOpenThemes;
 
   @override
   Widget build(BuildContext context) {
@@ -114,6 +136,8 @@ class HomeTab extends StatelessWidget {
     final avatar = profile?.avatar ?? 'fox';
     final grade = profile?.grade ?? 1;
     final stars = profile?.stars ?? 0;
+    const dailyGoal = 3;
+    final clampedToday = todayGames.clamp(0, dailyGoal);
 
     return Column(
       children: [
@@ -197,11 +221,12 @@ class HomeTab extends StatelessWidget {
                 FoxMascot(
                   character: avatar,
                   size: 150,
-                  pose: FoxPose.wave,
+                  pose: todayGames >= dailyGoal ? FoxPose.cheer : FoxPose.wave,
                 ),
                 const SizedBox(height: 4),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
                   decoration: BoxDecoration(
                     color: Colors.white.withAlpha(235),
                     borderRadius: BorderRadius.circular(20),
@@ -210,16 +235,33 @@ class HomeTab extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.flag_rounded, color: AppColors.orange, size: 20),
+                      Icon(
+                        todayGames >= dailyGoal
+                            ? Icons.emoji_events_rounded
+                            : Icons.flag_rounded,
+                        color: todayGames >= dailyGoal
+                            ? AppColors.starDark
+                            : AppColors.orange,
+                        size: 20,
+                      ),
                       const SizedBox(width: 6),
                       Text(
-                        'Günlük Hedef: 0 / 3 oyun',
+                        todayGames >= dailyGoal
+                            ? 'Günlük Hedef Tamamlandı!'
+                            : 'Günlük Hedef: $clampedToday / $dailyGoal oyun',
                         style: AppTheme.font(size: 15, weight: FontWeight.w700),
                       ),
                       const SizedBox(width: 6),
-                      const Icon(Icons.star_outline_rounded, color: AppColors.locked, size: 20),
-                      const Icon(Icons.star_outline_rounded, color: AppColors.locked, size: 20),
-                      const Icon(Icons.star_outline_rounded, color: AppColors.locked, size: 20),
+                      for (var i = 0; i < dailyGoal; i++)
+                        Icon(
+                          i < clampedToday
+                              ? Icons.star_rounded
+                              : Icons.star_outline_rounded,
+                          color: i < clampedToday
+                              ? AppColors.star
+                              : AppColors.locked,
+                          size: 20,
+                        ),
                     ],
                   ),
                 ),
@@ -245,11 +287,7 @@ class HomeTab extends StatelessWidget {
                       title: 'Konularım',
                       icon: Icons.menu_book_rounded,
                       color: AppColors.purple,
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => ThemesScreen(profile: profile),
-                        ),
-                      ),
+                      onTap: onOpenThemes,
                     ),
                     PastelMenuCard(
                       title: 'Başarılarım',

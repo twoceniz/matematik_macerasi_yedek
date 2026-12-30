@@ -55,8 +55,6 @@ class UserProfile {
 }
 
 /// Uygulamanın sqflite veritabanı yöneticisi.
-/// Tüm tablolar ilk kurulumda oluşturulur ki sonraki adımlarda uygulamayı
-/// emülatörden silip yeniden kurmak gerekmesin.
 class DatabaseHelper {
   DatabaseHelper._();
   static final DatabaseHelper instance = DatabaseHelper._();
@@ -81,7 +79,6 @@ class DatabaseHelper {
   Future<void> _onCreate(Database db, int version) async {
     final batch = db.batch();
 
-    // 1) Çocuk profili
     batch.execute('''
       CREATE TABLE profiles (
         id       INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -92,7 +89,6 @@ class DatabaseHelper {
       )
     ''');
 
-    // 2) Oynanan oyun oturumları (sonraki adımlarda kullanılacak)
     batch.execute('''
       CREATE TABLE game_sessions (
         id         INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -106,7 +102,6 @@ class DatabaseHelper {
       )
     ''');
 
-    // 3) Kazanım bazlı takip (İlerlemem ve Veli ekranları için)
     batch.execute('''
       CREATE TABLE skill_progress (
         profile_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
@@ -117,7 +112,6 @@ class DatabaseHelper {
       )
     ''');
 
-    // 4) Ayarlar (ses, sesli okuma, günlük hatırlatma)
     batch.execute('''
       CREATE TABLE settings (
         key   TEXT PRIMARY KEY,
@@ -128,7 +122,6 @@ class DatabaseHelper {
     await batch.commit(noResult: true);
   }
 
-  /// Kayıtlı aktif profili getirir (yoksa null döner).
   Future<UserProfile?> getActiveProfile() async {
     final db = await database;
     final rows = await db.query('profiles', orderBy: 'id ASC', limit: 1);
@@ -136,7 +129,6 @@ class DatabaseHelper {
     return UserProfile.fromMap(rows.first);
   }
 
-  /// Profili kaydeder (ilk kez ise ekler, varsa günceller).
   Future<UserProfile> saveProfile({
     required String nickname,
     required String avatar,
@@ -167,5 +159,78 @@ class DatabaseHelper {
       );
       return updated;
     }
+  }
+
+  /// Oyun bittiğinde oturumu, kazanılan yıldızları ve MEB kazanım ilerlemesini kaydeder.
+  Future<UserProfile?> recordGameResult({
+    required String gameId,
+    required int correct,
+    required int total,
+    required int earnedStars,
+    required List<String> outcomeCodes,
+  }) async {
+    final db = await database;
+    final profile = await getActiveProfile();
+    if (profile?.id == null) return profile;
+    final profileId = profile!.id!;
+
+    await db.transaction((txn) async {
+      await txn.insert('game_sessions', {
+        'profile_id': profileId,
+        'game_id': gameId,
+        'grade': profile.grade,
+        'correct': correct,
+        'total': total,
+        'stars': earnedStars,
+        'played_at': DateTime.now().millisecondsSinceEpoch,
+      });
+
+      await txn.rawUpdate(
+        'UPDATE profiles SET stars = stars + ? WHERE id = ?',
+        [earnedStars, profileId],
+      );
+
+      for (final code in outcomeCodes) {
+        final existing = await txn.query(
+          'skill_progress',
+          where: 'profile_id = ? AND skill_key = ?',
+          whereArgs: [profileId, code],
+        );
+        if (existing.isEmpty) {
+          await txn.insert('skill_progress', {
+            'profile_id': profileId,
+            'skill_key': code,
+            'correct': correct,
+            'total': total,
+          });
+        } else {
+          await txn.rawUpdate(
+            '''
+            UPDATE skill_progress
+            SET correct = correct + ?, total = total + ?
+            WHERE profile_id = ? AND skill_key = ?
+            ''',
+            [correct, total, profileId, code],
+          );
+        }
+      }
+    });
+
+    return getActiveProfile();
+  }
+
+  /// Bugün oynanan toplam oyun sayısını döner (Ana Sayfa Günlük Hedef için).
+  Future<int> getTodayGameCount() async {
+    final db = await database;
+    final profile = await getActiveProfile();
+    if (profile?.id == null) return 0;
+
+    final now = DateTime.now();
+    final startOfDay = DateTime(now.year, now.month, now.day).millisecondsSinceEpoch;
+    final rows = await db.rawQuery(
+      'SELECT COUNT(*) AS cnt FROM game_sessions WHERE profile_id = ? AND played_at >= ?',
+      [profile!.id, startOfDay],
+    );
+    return (rows.first['cnt'] as int?) ?? 0;
   }
 }
