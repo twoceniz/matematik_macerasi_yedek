@@ -8,7 +8,9 @@ import '../widgets/bottom_nav_bar.dart';
 import '../widgets/forest_background.dart';
 import '../widgets/fox_mascot.dart';
 import '../widgets/ui_kit.dart';
+import 'game_select_screen.dart';
 import 'profile_screen.dart';
+import 'themes_screen.dart';
 
 /// Ana İskelet + Ana Sayfa (sqflite profil bağlantılı).
 class MainShell extends StatefulWidget {
@@ -70,11 +72,7 @@ class _MainShellState extends State<MainShell> {
                 onNavigateTab: _selectTab,
                 onEditProfile: _editProfile,
               ),
-              _PlaceholderTab(
-                character: _profile?.avatar ?? 'fox',
-                title: 'Oyunlar',
-                message: 'Sıradaki adımlarda oyun seçim ekranını yapacağız!',
-              ),
+              GameSelectView(profile: _profile),
               _PlaceholderTab(
                 character: _profile?.avatar ?? 'fox',
                 title: 'İlerlemem',
@@ -110,22 +108,6 @@ class HomeTab extends StatelessWidget {
   final ValueChanged<int> onNavigateTab;
   final VoidCallback onEditProfile;
 
-  void _comingSoon(BuildContext context, String feature) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: AppColors.text,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          content: Text(
-            '$feature ekranını sıradaki adımda ekleyeceğiz!',
-            style: AppTheme.font(size: 16, color: Colors.white),
-          ),
-        ),
-      );
-  }
-
   @override
   Widget build(BuildContext context) {
     final nickname = profile?.nickname ?? 'Minik Kaşif';
@@ -135,7 +117,6 @@ class HomeTab extends StatelessWidget {
 
     return Column(
       children: [
-        // 1) Sabit üst karşılama satırı (avatara dokununca Profil Düzenleme açılır)
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 10, 20, 6),
           child: Row(
@@ -203,7 +184,6 @@ class HomeTab extends StatelessWidget {
           ),
         ),
 
-        // 2) Gövde
         Expanded(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(20, 6, 20, 16),
@@ -265,7 +245,11 @@ class HomeTab extends StatelessWidget {
                       title: 'Konularım',
                       icon: Icons.menu_book_rounded,
                       color: AppColors.purple,
-                      onTap: () => _comingSoon(context, 'Matematik Temaları'),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => ThemesScreen(profile: profile),
+                        ),
+                      ),
                     ),
                     PastelMenuCard(
                       title: 'Başarılarım',
