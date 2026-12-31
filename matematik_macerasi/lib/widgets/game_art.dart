@@ -204,6 +204,92 @@ class _GameArtPainter extends CustomPainter {
           Paint()..color = AppColors.star,
         );
 
+      case GameKind.moneyCount:
+        canvas.drawRect(
+          const Rect.fromLTWH(0, 0, 100, 100),
+          Paint()..color = const Color(0xFFFFF9E8),
+        );
+        // Yeşil kâğıt banknot (10 / 20 TL görünümü)
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            const Rect.fromLTWH(12, 22, 58, 34),
+            const Radius.circular(8),
+          ),
+          Paint()..color = AppColors.green,
+        );
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            const Rect.fromLTWH(16, 26, 50, 26),
+            const Radius.circular(6),
+          ),
+          Paint()
+            ..color = Colors.white.withAlpha(180)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2,
+        );
+        // Madeni 1 TL paralar
+        canvas.drawCircle(
+          const Offset(70, 66),
+          19,
+          Paint()..color = AppColors.starDark,
+        );
+        canvas.drawCircle(
+          const Offset(70, 66),
+          14,
+          Paint()..color = AppColors.star,
+        );
+        final tlTp = TextPainter(
+          text: const TextSpan(
+            text: '₺',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w900,
+              color: AppColors.woodText,
+            ),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        tlTp.paint(canvas, Offset(70 - tlTp.width / 2, 66 - tlTp.height / 2));
+        _drawBadgeSign(
+            canvas, const Offset(24, 74), 'TL', AppColors.orangeDark);
+
+      case GameKind.dataGraph:
+        canvas.drawRect(
+          const Rect.fromLTWH(0, 0, 100, 100),
+          Paint()..color = const Color(0xFFEEF7FE),
+        );
+        // 3 renkli sütun grafiği
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            const Rect.fromLTWH(16, 50, 18, 34),
+            const Radius.circular(5),
+          ),
+          Paint()..color = AppColors.pinkDark,
+        );
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            const Rect.fromLTWH(41, 28, 18, 56),
+            const Radius.circular(5),
+          ),
+          Paint()..color = AppColors.green,
+        );
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            const Rect.fromLTWH(66, 40, 18, 44),
+            const Radius.circular(5),
+          ),
+          Paint()..color = AppColors.orange,
+        );
+        // Taban ekseni
+        canvas.drawLine(
+          const Offset(10, 84),
+          const Offset(90, 84),
+          Paint()
+            ..color = AppColors.text
+            ..strokeWidth = 3.5
+            ..strokeCap = StrokeCap.round,
+        );
+
       case GameKind.miniQuiz:
         canvas.drawRect(
           const Rect.fromLTWH(0, 0, 100, 100),

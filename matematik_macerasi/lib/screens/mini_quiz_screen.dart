@@ -786,12 +786,6 @@ class _MiniQuizScreenState extends State<MiniQuizScreen> {
                         ],
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    RoundWoodButton(
-                      icon: Icons.volume_up_rounded,
-                      label: 'Sesli Oku',
-                      onTap: () => DeviceService.instance.speak(q.speech),
-                    ),
                   ],
                 ),
               ),

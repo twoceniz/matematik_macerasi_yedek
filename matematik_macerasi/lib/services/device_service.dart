@@ -1,50 +1,21 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_tts/flutter_tts.dart';
 
-/// Mobil telefon donanım/cihaz özellikleri servisi:
-/// 1) Yerleşik Türkçe Sesli Okuma (Text-to-Speech - flutter_tts)
-/// 2) Cihaz Titreşim Motoru / Dokunsal Geri Bildirim (HapticFeedback)
-/// (3. mobil özellik olan İvmeölçer / Sallama Sensörü `sensors_plus` ile
-/// oyun ekranında canlı akış olarak dinlenir.)
+/// Mobil telefon donanım/cihaz geri bildirim servisi:
+/// - Cihaz Titreşim Motoru / Dokunsal Geri Bildirim (HapticFeedback)
+/// - Seslendirme (TTS) şimdilik devre dışı bırakılmıştır.
 class DeviceService {
   DeviceService._();
   static final DeviceService instance = DeviceService._();
 
-  final FlutterTts _tts = FlutterTts();
-  bool _initialized = false;
   bool soundEnabled = true;
-  bool voiceEnabled = true;
+  bool voiceEnabled = false;
 
-  Future<void> init() async {
-    if (_initialized) return;
-    _initialized = true;
-    try {
-      await _tts.setLanguage('tr-TR');
-      await _tts.setSpeechRate(0.46);
-      await _tts.setPitch(1.1);
-    } catch (e) {
-      debugPrint('TTS başlatma uyarısı: $e');
-    }
-  }
+  Future<void> init() async {}
 
-  /// Metni telefonun Türkçe TTS motoruyla sesli okur.
-  Future<void> speak(String text) async {
-    if (!voiceEnabled) return;
-    await init();
-    try {
-      await _tts.stop();
-      await _tts.speak(text);
-    } catch (e) {
-      debugPrint('TTS okuma uyarısı: $e');
-    }
-  }
+  /// Seslendirme şimdilik kapalıdır (çağrılar sessizce geçilir).
+  Future<void> speak(String text) async {}
 
-  Future<void> stopSpeaking() async {
-    try {
-      await _tts.stop();
-    } catch (_) {}
-  }
+  Future<void> stopSpeaking() async {}
 
   /// Hafif dokunma titreşimi
   void vibrateTap() {
@@ -52,7 +23,7 @@ class DeviceService {
     HapticFeedback.selectionClick();
   }
 
-  /// Telefon sallandığında / elma düştüğünde orta şiddette cihaz titreşimi
+  /// Telefon sallandığında / ok yerleştiğinde orta şiddette cihaz titreşimi
   void vibrateShake() {
     if (!soundEnabled) return;
     HapticFeedback.mediumImpact();

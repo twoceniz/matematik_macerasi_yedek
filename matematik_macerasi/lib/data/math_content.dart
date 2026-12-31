@@ -327,7 +327,7 @@ const mebOutcomes = <MebOutcome>[
         'Alışverişte Türk lirası (TL) kullanırız. Küçük paraları birleştirerek büyük değerler elde ederiz.',
     lessonExample:
         '🪙 5 TL + 10 TL = 15 TL   |   💵 En büyük kâğıt para: 200 TL',
-    recommendedGameIds: ['train_add'],
+    recommendedGameIds: ['money_count'],
   ),
 
   // --- 1. Sınıf 4. Tema: İşlemlerden Cebirsel Düşünmeye ---
@@ -389,9 +389,9 @@ const mebOutcomes = <MebOutcome>[
         'Hedefe ulaşmak için mesafeleri ve yönleri içeren yönergeleri çözümleyebilme',
     kidSummary: 'Yer, yön ve mesafe yönergeleri',
     lessonRule:
-        'Hedefe ulaşmak için sağ, sol, ileri, geri, üstünde ve altında gibi yön sözcüklerini kullanırız.',
-    lessonExample: '🦊 2 adım ileri git → sağa dön → 1 adım ilerle',
-    recommendedGameIds: ['shape_match'],
+        'Hedefe ulaşmak için sağ, sol, ileri, geri gibi yön ve adım yönergelerini sayı doğrusunda takip ederiz.',
+    lessonExample: '🦊 2 noktasından 3 adım sağa (ileri) git → 5 noktası!',
+    recommendedGameIds: ['number_line'],
   ),
   MebOutcome(
     code: 'MAT.1.3.2',
@@ -451,10 +451,10 @@ const mebOutcomes = <MebOutcome>[
         'Kategorik veriye dayalı temel veri grubu ile çalışabilme ve veriye dayalı karar verebilme',
     kidSummary: 'Çetele, sıklık tablosu ve nesne grafiği',
     lessonRule:
-        'Araştırma sonuçlarını çizgilerle çetele tablosunda, sayılarla sıklık tablosunda gösteririz.',
+        'Araştırma sonuçlarını çizgilerle çetele tablosunda, sembollerle nesne grafiğinde gösteririz.',
     lessonExample:
         'Elma sevenler: |||| (4 kişi)   |   Çilek sevenler: ||| (3 kişi)',
-    recommendedGameIds: ['mini_quiz'],
+    recommendedGameIds: ['data_graph'],
   ),
 
   // ==========================================================================
@@ -553,7 +553,7 @@ const mebOutcomes = <MebOutcome>[
     lessonRule:
         '100 kuruş (kr) birleştiğinde 1 Türk lirası (1 TL) eder. İki tane 50 kr = 1 TL!',
     lessonExample: '🪙 50 kr + 50 kr = 100 kr = 1 TL',
-    recommendedGameIds: ['train_add'],
+    recommendedGameIds: ['money_count'],
   ),
   MebOutcome(
     code: 'MAT.2.1.9',
@@ -562,9 +562,9 @@ const mebOutcomes = <MebOutcome>[
     title: 'Zaman ölçü birimlerini okuyabilme ve yazabilme',
     kidSummary: 'Tam, yarım ve çeyrek saatleri okuma',
     lessonRule:
-        '1 saat 60 dakikadır. Yelkovan 12’de tam saat, 6’da buçuk (yarım), 3’te çeyrek geçedir.',
+        '1 saat 60 dakikadır. Yelkovan 12’de tam saat, 6’da buçuk (30 dk), 3’te çeyrek geçedir (15 dk).',
     lessonExample: '🕒 03:00 Tam  |  03:30 Buçuk  |  03:15 Çeyrek geçiyor',
-    recommendedGameIds: ['mini_quiz'],
+    recommendedGameIds: ['number_line'],
   ),
   MebOutcome(
     code: 'MAT.2.1.10',
@@ -586,9 +586,9 @@ const mebOutcomes = <MebOutcome>[
         'Standart uzunluk ve kütle ölçü birimleri cinsinden uzunlukları ve kütleleri tahmin edebilme',
     kidSummary: 'Standart birimlerle uzunluk ve kütle tahmini',
     lessonRule:
-        'Kalemin boyunu cm ile, kapının boyunu m ile; elmayı gram, karpuzu kilogram ile tahmin ederiz.',
+        'Kalemin boyunu cm cetveliyle ölçer, sayı doğrusunda başlangıç ve bitiş farkına bakarız.',
     lessonExample: '✏️ Kalem ≈ 15 cm   |   🍉 Karpuz ≈ 4 kg',
-    recommendedGameIds: ['mini_quiz'],
+    recommendedGameIds: ['number_line'],
   ),
 
   // --- 2. Sınıf 3. Tema: İşlemlerden Cebirsel Düşünmeye ---
@@ -649,7 +649,7 @@ const mebOutcomes = <MebOutcome>[
     lessonRule:
         'Bir sayıyı 10 ile kısa yoldan çarpar, ikiye bölerek yarısını zihinden bulabiliriz.',
     lessonExample: '4 × 5 = 20   |   20 ÷ 2 = 10 (yarısı)',
-    recommendedGameIds: ['mini_quiz'],
+    recommendedGameIds: ['train_add', 'apple_sub'],
   ),
   MebOutcome(
     code: 'MAT.2.2.6',
@@ -718,9 +718,9 @@ const mebOutcomes = <MebOutcome>[
         'Standart olmayan sıvı ölçme araçları ile sıvı miktarını tahmin edebilme',
     kidSummary: 'Bardak ve sürahi ile sıvı ölçme tahmini',
     lessonRule:
-        'Su ve süt gibi sıvıları bardak, fincan veya sürahi ile ölçüp karşılaştırabiliriz.',
-    lessonExample: '🫗 1 Sürahi su = 5 Bardak su',
-    recommendedGameIds: ['mini_quiz'],
+        'Su ve süt gibi sıvıları bardak ve sürahi ölçeğiyle sayı doğrusunda ölçüp karşılaştırabiliriz.',
+    lessonExample: '🫗 1 Sürahi su = 4 Bardak su  →  2 Sürahi = 8 Bardak',
+    recommendedGameIds: ['number_line'],
   ),
 
   // --- 2. Sınıf 5. Tema: Nesnelerin Geometrisi (2) ---
@@ -730,11 +730,11 @@ const mebOutcomes = <MebOutcome>[
     themeId: 'g2_t5',
     title:
         'Mesafe ve yönleri içerecek şekilde hedefe ulaşmak için kullanacağı uygun stratejilere karar verebilme',
-    kidSummary: 'Haritada yön ve mesafe stratejileri',
+    kidSummary: 'Sayı doğrusunda yön ve mesafe adımları',
     lessonRule:
-        'Kareli haritada en kısa yolu bulmak için ileri, sağa ve sola dönüş adımlarını sayarız.',
-    lessonExample: '🗺️ 3 birim sağa + 2 birim yukarı = En kısa rota (5 birim)',
-    recommendedGameIds: ['shape_match'],
+        'Hedefe ulaşmak için başlangıç noktasından ileri (sağa) ve geri (sola) atılan adımları sayı doğrusunda takip ederiz.',
+    lessonExample: '🦊 20 noktasından 3 onluk adım ileri → 50 noktası!',
+    recommendedGameIds: ['number_line'],
   ),
   MebOutcome(
     code: 'MAT.2.3.7',
@@ -759,7 +759,7 @@ const mebOutcomes = <MebOutcome>[
     lessonRule:
         'Şekil grafiğinde her sembolün kaç nesneyi gösterdiğine (notuna) dikkat ederek verileri karşılaştırırız.',
     lessonExample: '📊 Her ⭐ = 2 öğrenci ise: ⭐⭐⭐ = 6 öğrenci',
-    recommendedGameIds: ['mini_quiz'],
+    recommendedGameIds: ['data_graph'],
   ),
 ];
 
@@ -789,11 +789,18 @@ List<MebOutcome> outcomesForGrade(int grade) =>
     mebOutcomes.where((o) => o.grade == grade).toList();
 
 // ============================================================================
-// 5 TEMEL OYUN VE ÇOKLU MEB KAZANIM BAĞLANTILARI
-// (Aynı oyun tekrar kopyalanmaz; ilgili tüm MEB kazanımlarına hizmet eder.)
+// 7 ETKİLEŞİMLİ OYUN VE ÇOKLU MEB KAZANIM BAĞLANTILARI
 // ============================================================================
 
-enum GameKind { trainAdd, appleSub, numberLine, shapeMatch, miniQuiz }
+enum GameKind {
+  trainAdd,
+  appleSub,
+  numberLine,
+  shapeMatch,
+  moneyCount,
+  dataGraph,
+  miniQuiz,
+}
 
 class GameInfo {
   const GameInfo({
@@ -841,7 +848,6 @@ const allGames = <GameInfo>[
     grade2Subtitle: "Trenini tamamla: 100'e kadar toplama ve eşitlik",
     grade1OutcomeCodes: [
       'MAT.1.1.2',
-      'MAT.1.1.9',
       'MAT.1.2.1',
       'MAT.1.2.2',
       'MAT.1.2.3',
@@ -849,15 +855,15 @@ const allGames = <GameInfo>[
     ],
     grade2OutcomeCodes: [
       'MAT.2.1.2',
-      'MAT.2.1.8',
       'MAT.2.2.1',
       'MAT.2.2.2',
       'MAT.2.2.3',
       'MAT.2.2.4',
+      'MAT.2.2.5',
       'MAT.2.2.6',
     ],
     color: AppColors.green,
-    themeIds: {'g1_t1', 'g1_t3', 'g1_t4', 'g2_t1', 'g2_t2', 'g2_t3'},
+    themeIds: {'g1_t1', 'g1_t4', 'g2_t1', 'g2_t3'},
     shortInstruction:
         'Vagonlardaki oyuncakları bir araya getir, toplamı bul ve treni yola çıkar!',
   ),
@@ -868,7 +874,13 @@ const allGames = <GameInfo>[
     grade1Subtitle: "Ağacı salla: 20'ye kadar çıkarma işlemi",
     grade2Subtitle: "Ağacı salla: 100'e kadar çıkarma işlemi",
     grade1OutcomeCodes: ['MAT.1.2.1', 'MAT.1.2.2', 'MAT.1.2.4'],
-    grade2OutcomeCodes: ['MAT.2.2.1', 'MAT.2.2.2', 'MAT.2.2.3', 'MAT.2.2.4'],
+    grade2OutcomeCodes: [
+      'MAT.2.2.1',
+      'MAT.2.2.2',
+      'MAT.2.2.3',
+      'MAT.2.2.4',
+      'MAT.2.2.5',
+    ],
     color: AppColors.pink,
     themeIds: {'g1_t4', 'g2_t3'},
     shortInstruction:
@@ -878,8 +890,8 @@ const allGames = <GameInfo>[
     id: 'number_line',
     kind: GameKind.numberLine,
     title: 'Sayı Doğrusu',
-    grade1Subtitle: "20'ye kadar sayıları tanıma, sıralama ve ritmik sayma",
-    grade2Subtitle: "100'e kadar sayı doğrusu, en yakın onluk ve örüntü",
+    grade1Subtitle: 'Maskot adımları, karışla ölçme, sıralama ve örüntü',
+    grade2Subtitle: 'Adım-yön, cetvelle ölçme, saat ölçeği ve en yakın onluk',
     grade1OutcomeCodes: [
       'MAT.1.1.1',
       'MAT.1.1.3',
@@ -888,6 +900,7 @@ const allGames = <GameInfo>[
       'MAT.1.1.6',
       'MAT.1.1.7',
       'MAT.1.1.8',
+      'MAT.1.3.1',
     ],
     grade2OutcomeCodes: [
       'MAT.2.1.1',
@@ -895,20 +908,32 @@ const allGames = <GameInfo>[
       'MAT.2.1.4',
       'MAT.2.1.5',
       'MAT.2.1.6',
+      'MAT.2.1.9',
       'MAT.2.1.10',
+      'MAT.2.1.11',
+      'MAT.2.3.5',
+      'MAT.2.3.6',
     ],
     color: AppColors.blue,
-    themeIds: {'g1_t1', 'g1_t2', 'g2_t1', 'g2_t2'},
-    shortInstruction: 'Sayı doğrusunda istenen sayıyı ve sırayı bul!',
+    themeIds: {
+      'g1_t1',
+      'g1_t2',
+      'g1_t5',
+      'g2_t1',
+      'g2_t2',
+      'g2_t4',
+      'g2_t5',
+    },
+    shortInstruction:
+        'Maskotun adımlarını ve ölçülen uzunluğu sayı doğrusunda bul!',
   ),
   GameInfo(
     id: 'shape_match',
     kind: GameKind.shapeMatch,
     title: 'Şekil Eşleştirme',
-    grade1Subtitle: 'Eş nesneler; üçgen, kare, dikdörtgen ve çember',
-    grade2Subtitle: 'Geometrik cisimler, şekiller, kesir ve simetri',
+    grade1Subtitle: 'Ok sürükle: Eş nesneler, üçgen, kare, dikdörtgen, çember',
+    grade2Subtitle: 'Ok sürükle: Cisimler, şekiller, kesirler ve simetri',
     grade1OutcomeCodes: [
-      'MAT.1.3.1',
       'MAT.1.3.2',
       'MAT.1.3.3',
       'MAT.1.3.4',
@@ -920,12 +945,37 @@ const allGames = <GameInfo>[
       'MAT.2.3.2',
       'MAT.2.3.3',
       'MAT.2.3.4',
-      'MAT.2.3.6',
       'MAT.2.3.7',
     ],
     color: AppColors.purple,
     themeIds: {'g1_t5', 'g1_t6', 'g2_t2', 'g2_t4', 'g2_t5'},
-    shortInstruction: 'Özellikleri eşleşen geometrik şekilleri birleştir!',
+    shortInstruction: 'Soldaki şekilden sağdaki eşine parmağınla ok sürükle!',
+  ),
+  GameInfo(
+    id: 'money_count',
+    kind: GameKind.moneyCount,
+    title: 'Kumbara ve Paralar',
+    grade1Subtitle: '1 TL – 200 TL paralarımızı tanıma ve birleştirme',
+    grade2Subtitle: 'Kuruş – Türk lirası ilişkisi ve kumbara hesabı',
+    grade1OutcomeCodes: ['MAT.1.1.9'],
+    grade2OutcomeCodes: ['MAT.2.1.8'],
+    color: AppColors.star,
+    themeIds: {'g1_t3', 'g2_t2'},
+    shortInstruction:
+        'Doğru madeni ve kâğıt paraları kumbaraya atarak tutarı tamamla!',
+  ),
+  GameInfo(
+    id: 'data_graph',
+    kind: GameKind.dataGraph,
+    title: 'Orman Grafiği',
+    grade1Subtitle: 'Çetele tablosu, sıklık tablosu ve nesne grafiği',
+    grade2Subtitle: 'Çetele tablosu ve ölçekli şekil grafiği yorumlama',
+    grade1OutcomeCodes: ['MAT.1.4.1'],
+    grade2OutcomeCodes: ['MAT.2.4.1'],
+    color: AppColors.blue,
+    themeIds: {'g1_t7', 'g2_t6'},
+    shortInstruction:
+        'Çetele tablosuna göre grafiği oluştur ve soruları yanıtla!',
   ),
   GameInfo(
     id: 'mini_quiz',

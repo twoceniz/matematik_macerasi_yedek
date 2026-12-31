@@ -288,44 +288,7 @@ class _ThemeJourneyScreenState extends State<ThemeJourneyScreen> {
                     ),
                     const Spacer(),
                     GestureDetector(
-                      onTap: () => DeviceService.instance.speak(
-                        '${outcome.kidSummary}. ${outcome.lessonRule}',
-                      ),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.volume_up_rounded,
-                              size: 18,
-                              color: AppColors.orangeDark,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              'Dinle',
-                              style: AppTheme.font(
-                                size: 13,
-                                weight: FontWeight.w700,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    GestureDetector(
-                      onTap: () {
-                        DeviceService.instance.stopSpeaking();
-                        Navigator.of(ctx).pop();
-                      },
+                      onTap: () => Navigator.of(ctx).pop(),
                       child: const Icon(
                         Icons.close_rounded,
                         color: AppColors.textSoft,
@@ -647,6 +610,7 @@ class _ThemeJourneyScreenState extends State<ThemeJourneyScreen> {
                         context,
                         profile: _profile,
                         game: findGameById('mini_quiz'),
+                        themeId: theme.id,
                         onCompleted: _reload,
                       ),
                       child: Container(

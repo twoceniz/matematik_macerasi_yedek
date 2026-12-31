@@ -16,11 +16,11 @@ class GameTopBar extends StatelessWidget {
   const GameTopBar({
     super.key,
     required this.title,
-    required this.onSpeak,
+    this.onSpeak,
   });
 
   final String title;
-  final VoidCallback onSpeak;
+  final VoidCallback? onSpeak;
 
   @override
   Widget build(BuildContext context) {
@@ -36,11 +36,7 @@ class GameTopBar extends StatelessWidget {
           Expanded(
             child: Center(child: WoodSign(title, fontSize: 20)),
           ),
-          RoundWoodButton(
-            icon: Icons.volume_up_rounded,
-            label: 'Sesli Oku',
-            onTap: onSpeak,
-          ),
+          const SizedBox(width: 48),
         ],
       ),
     );

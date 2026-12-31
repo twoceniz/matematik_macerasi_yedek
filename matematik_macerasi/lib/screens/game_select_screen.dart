@@ -10,124 +10,77 @@ import '../widgets/fox_mascot.dart';
 import '../widgets/game_art.dart';
 import '../widgets/ui_kit.dart';
 import 'apple_tree_game_screen.dart';
+import 'data_graph_game_screen.dart';
+import 'mini_quiz_screen.dart';
+import 'money_game_screen.dart';
+import 'number_line_game_screen.dart';
+import 'shape_match_game_screen.dart';
 import 'train_game_screen.dart';
 
-/// Bir oyunu (veya henüz yapım aşamasındaki oyunun önizlemesini) açan ortak yardımcı.
+/// 7 etkileşimli oyunun tamamını açan ortak yardımcı.
 /// Hem "Oyunlar" sekmesinden serbest tekrarda hem de "Konularım" Öğrenme Yolculuğunda
-/// ilgili MEB kazanımına bağlı (`focusOutcomeCode`) olarak çağrılır.
+/// ilgili MEB kazanımına (`focusOutcomeCode`) veya temaya (`themeId`) bağlı olarak çağrılır.
 Future<void> launchGameActivity(
   BuildContext context, {
   required UserProfile? profile,
   required GameInfo game,
   String? focusOutcomeCode,
+  String? themeId,
   VoidCallback? onCompleted,
 }) async {
   HapticFeedback.lightImpact();
 
-  if (game.kind == GameKind.trainAdd || game.kind == GameKind.appleSub) {
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        builder: (_) => game.kind == GameKind.trainAdd
-            ? TrainGameScreen(
-                profile: profile,
-                game: game,
-                focusOutcomeCode: focusOutcomeCode,
-              )
-            : AppleTreeGameScreen(
-                profile: profile,
-                game: game,
-                focusOutcomeCode: focusOutcomeCode,
-              ),
-      ),
-    );
-    onCompleted?.call();
-    return;
+  final Widget screen;
+  switch (game.kind) {
+    case GameKind.trainAdd:
+      screen = TrainGameScreen(
+        profile: profile,
+        game: game,
+        focusOutcomeCode: focusOutcomeCode,
+      );
+    case GameKind.appleSub:
+      screen = AppleTreeGameScreen(
+        profile: profile,
+        game: game,
+        focusOutcomeCode: focusOutcomeCode,
+      );
+    case GameKind.numberLine:
+      screen = NumberLineGameScreen(
+        profile: profile,
+        game: game,
+        focusOutcomeCode: focusOutcomeCode,
+      );
+    case GameKind.shapeMatch:
+      screen = ShapeMatchGameScreen(
+        profile: profile,
+        game: game,
+        focusOutcomeCode: focusOutcomeCode,
+      );
+    case GameKind.moneyCount:
+      screen = MoneyGameScreen(
+        profile: profile,
+        game: game,
+        focusOutcomeCode: focusOutcomeCode,
+      );
+    case GameKind.dataGraph:
+      screen = DataGraphGameScreen(
+        profile: profile,
+        game: game,
+        focusOutcomeCode: focusOutcomeCode,
+      );
+    case GameKind.miniQuiz:
+      screen = MiniQuizScreen(
+        profile: profile,
+        game: game,
+        focusOutcomeCode: focusOutcomeCode,
+        themeId: themeId,
+      );
   }
 
-  final grade = profile?.grade ?? 1;
-  final codes = game.outcomeCodesFor(grade);
-
-  if (!context.mounted) return;
-  await showModalBottomSheet<void>(
-    context: context,
-    backgroundColor: Colors.transparent,
-    builder: (ctx) {
-      final character = profile?.avatar ?? 'fox';
-      return Container(
-        margin: const EdgeInsets.all(16),
-        padding: const EdgeInsets.fromLTRB(22, 20, 22, 22),
-        decoration: BoxDecoration(
-          color: AppColors.cream,
-          borderRadius: BorderRadius.circular(28),
-          border: Border.all(color: Colors.white, width: 4),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                GameArt(kind: game.kind, size: 84),
-                const SizedBox(width: 14),
-                FoxMascot(
-                  character: character,
-                  size: 86,
-                  pose: FoxPose.point,
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Text(
-              game.title,
-              style: AppTheme.font(size: 23, weight: FontWeight.w700),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              game.shortInstruction,
-              textAlign: TextAlign.center,
-              style: AppTheme.font(size: 17, color: AppColors.textSoft),
-            ),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              alignment: WrapAlignment.center,
-              children: [
-                for (final code in codes)
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 9,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Text(
-                      code,
-                      style: AppTheme.font(
-                        size: 12,
-                        weight: FontWeight.w700,
-                        color: AppColors.textSoft,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            BigButton(
-              label: 'Sıradaki Adımda Eklenecek!',
-              icon: Icons.play_arrow_rounded,
-              color: game.color,
-              height: 60,
-              fontSize: 18,
-              onTap: () => Navigator.of(ctx).pop(),
-            ),
-          ],
-        ),
-      );
-    },
+  await Navigator.of(context).push<void>(
+    MaterialPageRoute(builder: (_) => screen),
   );
+  onCompleted?.call();
 }
 
 /// 5. OYUN SEÇİMİ – Tam ekran olarak da açılabilir.
@@ -294,6 +247,7 @@ class _GameSelectViewState extends State<GameSelectView> {
                     context,
                     profile: widget.profile,
                     game: game,
+                    themeId: _activeThemeId,
                     onCompleted: widget.onGameCompleted,
                   ),
                 ),
